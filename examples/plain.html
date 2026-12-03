@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHCI map brand: plain page</title>
+<script src="../nhci-map-brand.js"></script>
+<style>
+  body { margin: 16px; font-family: system-ui, sans-serif; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; color: #555; margin-block-end: 4px; }
+  .box { position: relative; height: 150px; border-radius: 6px; overflow: hidden; }
+</style>
+</head>
+<body>
+  <figure lang="ar" dir="rtl">
+    <figcaption>ar · light</figcaption>
+    <div class="box" style="background:#f5f5f5">
+      <nhci-map-brand theme="light"></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="en" dir="ltr">
+    <figcaption>en · light</figcaption>
+    <div class="box" style="background:#f5f5f5">
+      <nhci-map-brand theme="light"></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="ar" dir="rtl">
+    <figcaption>ar · light · esri</figcaption>
+    <div class="box" style="background:#f5f5f5">
+      <nhci-map-brand theme="light" esri></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="en" dir="ltr">
+    <figcaption>en · light · esri · panel open</figcaption>
+    <div class="box" style="background:#f5f5f5">
+      <nhci-map-brand theme="light" esri data-open></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="ar" dir="rtl">
+    <figcaption>ar · light · esri · sources line</figcaption>
+    <div class="box" style="background:#e8e4dc">
+      <nhci-map-brand theme="light" esri sources="Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="en" dir="ltr">
+    <figcaption>en · light · esri · sources line · panel open</figcaption>
+    <div class="box" style="background:#e8e4dc">
+      <nhci-map-brand theme="light" esri sources="Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community" data-open></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="ar" dir="rtl">
+    <figcaption>ar · dark · esri · panel open</figcaption>
+    <div class="box" style="background:#242424">
+      <nhci-map-brand theme="dark" esri data-open></nhci-map-brand>
+    </div>
+  </figure>
+  <figure lang="en" dir="ltr">
+    <figcaption>en · dark · esri · sources line</figcaption>
+    <div class="box" style="background:#242424">
+      <nhci-map-brand theme="dark" esri sources="Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"></nhci-map-brand>
+    </div>
+  </figure>
+<script>
+  document.querySelectorAll("[data-open]").forEach((b) => (b.shadowRoot.querySelector("details").open = true));
+</script>
+</body>
+</html>

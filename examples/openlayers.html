@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHCI map brand: OpenLayers</title>
+<link rel="stylesheet" href="https://unpkg.com/ol@10/ol.css">
+<script src="https://unpkg.com/ol@10/dist/ol.js"></script>
+<script src="../nhci-map-brand.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+  .map-box { position: relative; height: 100%; }
+  #map { position: absolute; inset: 0; }
+  .demo-bar { position: absolute; z-index: 2000; inset-block-start: 12px; inset-inline-start: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .demo-bar button { font: 13px system-ui, sans-serif; padding: 4px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
+  .demo-bar button[aria-pressed="true"] { background: #0b4332; border-color: #0b4332; color: #fff; }
+</style>
+</head>
+<body>
+<div class="map-box">
+  <div id="map"></div>
+  <nhci-map-brand esri></nhci-map-brand>
+</div>
+<div class="demo-bar">
+  <button data-lang="ar">عربي</button><button data-lang="en">English</button>
+  <button data-base="">No basemap</button><button data-base="light">Light</button><button data-base="dark">Dark</button><button data-base="imagery">Imagery</button>
+</div>
+<script>
+  const services = {
+    light: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
+    dark: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
+    imagery: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+  };
+  const brand = document.querySelector("nhci-map-brand");
+  const credit = (url) => fetch(url + "?f=json").then((r) => r.json()).then((j) => j.copyrightText || "Esri");
+  const showSources = (text) => brand.setAttribute("sources", text);
+  const layers = Object.fromEntries(
+    Object.entries(services).map(([name, url]) => {
+      const layer = new ol.layer.Tile({ visible: false, source: new ol.source.XYZ({ url: url + "/tile/{z}/{y}/{x}" }) });
+      layer.on("change:visible", () => (layer.getVisible() ? credit(url).then(showSources) : showSources("")));
+      return [name, layer];
+    }),
+  );
+  const map = new ol.Map({
+    target: "map",
+    layers: Object.values(layers),
+    view: new ol.View({ center: ol.proj.fromLonLat([46.68, 24.71]), zoom: 11 }),
+    controls: ol.control.defaults.defaults({ attribution: false }),
+  });
+  const showBase = (name) => Object.entries(layers).forEach(([key, layer]) => layer.setVisible(key === name));
+  const press = (attr, value) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute("aria-pressed", b.getAttribute(attr) === value));
+  const setLang = (lang) => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    press("data-lang", lang);
+  };
+  document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  document.querySelectorAll("[data-base]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        showBase(b.dataset.base);
+        press("data-base", b.dataset.base);
+        brand.setAttribute("theme", b.dataset.base === "dark" ? "dark" : "light");
+      }),
+  );
+  const params = new URLSearchParams(location.search);
+  setLang(params.get("lang") || "ar");
+  document.querySelector(`[data-base="${params.get("base") ?? "light"}"]`).click();
+</script>
+</body>
+</html>

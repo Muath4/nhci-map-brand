@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHCI map brand: ArcGIS Maps SDK for JavaScript 5</title>
+<link rel="stylesheet" href="https://js.arcgis.com/5.0/esri/themes/light/main.css">
+<script type="module" src="https://js.arcgis.com/5.0/"></script>
+<script src="../nhci-map-brand.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+  .map-box { position: relative; height: 100%; }
+  #map { position: absolute; inset: 0; }
+  .demo-bar { position: absolute; z-index: 2000; inset-block-start: 12px; inset-inline-start: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .demo-bar button { font: 13px system-ui, sans-serif; padding: 4px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
+  .demo-bar button[aria-pressed="true"] { background: #0b4332; border-color: #0b4332; color: #fff; }
+</style>
+</head>
+<body>
+<div class="map-box">
+  <div id="map"></div>
+  <nhci-map-brand esri></nhci-map-brand>
+</div>
+<div class="demo-bar">
+  <button data-lang="ar">عربي</button><button data-lang="en">English</button>
+  <button data-base="">No basemap</button><button data-base="light">Light</button><button data-base="dark">Dark</button><button data-base="imagery">Imagery</button>
+</div>
+<script type="module">
+  const [Map, MapView, TileLayer, reactiveUtils] = await $arcgis.import([
+    "@arcgis/core/Map.js",
+    "@arcgis/core/views/MapView.js",
+    "@arcgis/core/layers/TileLayer.js",
+    "@arcgis/core/core/reactiveUtils.js",
+  ]);
+  const services = {
+    light: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
+    dark: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
+    imagery: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+  };
+  const brand = document.querySelector("nhci-map-brand");
+  const layers = Object.fromEntries(Object.entries(services).map(([name, url]) => [name, new TileLayer({ url, visible: false })]));
+  const view = new MapView({
+    container: "map",
+    map: new Map({ layers: Object.values(layers) }),
+    center: [46.68, 24.71],
+    zoom: 11,
+    attributionVisible: false,
+  });
+  const showBase = (name) => Object.entries(layers).forEach(([key, layer]) => (layer.visible = key === name));
+  const press = (attr, value) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute("aria-pressed", b.getAttribute(attr) === value));
+  const setLang = (lang) => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    press("data-lang", lang);
+  };
+  document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  document.querySelectorAll("[data-base]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        showBase(b.dataset.base);
+        press("data-base", b.dataset.base);
+        brand.setAttribute("theme", b.dataset.base === "dark" ? "dark" : "light");
+      }),
+  );
+  const params = new URLSearchParams(location.search);
+  setLang(params.get("lang") || "ar");
+  document.querySelector(`[data-base="${params.get("base") ?? "light"}"]`).click();
+
+  const esriHost = /(^|\.)arcgis(online)?\.com$/i;
+  const isEsri = (layer) => {
+    try {
+      return esriHost.test(new URL(layer.url ?? layer.urlTemplate).hostname);
+    } catch {
+      return false;
+    }
+  };
+  reactiveUtils.watch(
+    () => (view.allLayerViews.some((layerView) => !layerView.suspended && isEsri(layerView.layer)) ? view.attributionItems.map((item) => item.text).join(" | ") || "Esri" : ""),
+    (text) => brand.setAttribute("sources", text),
+    { initial: true },
+  );
+</script>
+</body>
+</html>
